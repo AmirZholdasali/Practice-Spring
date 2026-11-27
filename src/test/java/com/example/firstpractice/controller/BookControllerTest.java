@@ -19,9 +19,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import com.example.firstpractice.security.SecurityConfig;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest(BookController.class)
-@Import(BookMapper.class)
+@Import({BookMapper.class, SecurityConfig.class})
 class BookControllerTest {
 
     @Autowired
@@ -29,6 +33,9 @@ class BookControllerTest {
 
     @MockitoBean
     BookService service;
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
 
     @Test
     void getOne_returns200() throws Exception {
@@ -54,6 +61,7 @@ class BookControllerTest {
         when(service.create(any(BookModel.class))).thenReturn(new BookModel(6L, "Test", 100));
 
         mvc.perform(post("/books")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Test\",\"pages\":100}"))
                 .andExpect(status().isCreated())
@@ -64,6 +72,7 @@ class BookControllerTest {
     @Test
     void post_invalid_returns400_andServiceNotCalled() throws Exception {
         mvc.perform(post("/books")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"\",\"pages\":0}"))
                 .andExpect(status().isBadRequest())
@@ -74,7 +83,8 @@ class BookControllerTest {
 
     @Test
     void delete_returns204() throws Exception {
-        mvc.perform(delete("/books/1"))
+        mvc.perform(delete("/books/1")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andExpect(status().isNoContent());
 
         verify(service).delete(1L);
