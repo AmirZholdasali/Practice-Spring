@@ -9,6 +9,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.client.ResourceAccessException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +37,21 @@ class BookInfoServiceTest {
         when(bookService.findById(1L)).thenReturn(book);
         when(openLibraryClient.findByTitle("Clean Code"))
                 .thenThrow(new ResourceAccessException("timeout"));
+
+        BookInfoResponse result = bookInfoService.getInfo(1L);
+
+        assertThat(result.title()).isEqualTo("Clean Code");
+        assertThat(result.authorName()).isEmpty();
+        assertThat(result.firstPublishYear()).isNull();
+    }
+
+    @Test
+    void getInfo_whenCircuitBreakerOpen_returnsFallback() {
+        BookModel book = new BookModel(1L, "Clean Code", 464);
+        when(bookService.findById(1L)).thenReturn(book);
+        when(openLibraryClient.findByTitle("Clean Code"))
+                .thenThrow(CallNotPermittedException.createCallNotPermittedException(
+                        CircuitBreaker.ofDefaults("openlibrary")));
 
         BookInfoResponse result = bookInfoService.getInfo(1L);
 

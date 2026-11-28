@@ -12,16 +12,24 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import com.example.firstpractice.events.BookCreated;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class BookService {
 
     private final BookRepository repo;
     private final BookMapper mapper;
+    private final ApplicationEventPublisher events;
 
-    public BookService(BookRepository repo, BookMapper mapper) {
+    public BookService(BookRepository repo, BookMapper mapper,
+                       ApplicationEventPublisher events) {
         this.repo = repo;
         this.mapper = mapper;
+        this.events = events;
     }
 
     public Page<BookModel> findAll(Pageable pageable) {
@@ -34,8 +42,15 @@ public class BookService {
                 .orElseThrow(() -> notFound(id));
     }
 
+    @Transactional
     public BookModel create(BookModel model) {
-        return mapper.fromEntity(repo.save(mapper.toEntity(model)));
+        BookModel created = mapper.fromEntity(repo.save(mapper.toEntity(model)));
+
+        events.publishEvent(new BookCreated(
+                UUID.randomUUID(), created.id(), created.title(),
+                created.pages(), Instant.now(), 1));
+
+        return created;
     }
 
     @CacheEvict(value = "books", key = "#id")

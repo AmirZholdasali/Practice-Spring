@@ -3,6 +3,7 @@ package com.example.firstpractice.service;
 import com.example.firstpractice.client.OpenLibraryClient;
 import com.example.firstpractice.client.OpenLibraryDoc;
 import com.example.firstpractice.dto.BookInfoResponse;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
@@ -37,7 +38,7 @@ public class BookInfoService {
             } else {
                 return new BookInfoResponse(book.title(), List.of(), null);
             }
-        } catch (RestClientException e) {
+        } catch (RestClientException | CallNotPermittedException e) {
             log.warn("Open Library request failed for book '{}': {}", book.title(), e.getMessage());
             return new BookInfoResponse(book.title(), List.of(), null);
         }

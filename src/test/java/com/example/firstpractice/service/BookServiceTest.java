@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 class BookServiceTest {
@@ -23,11 +24,14 @@ class BookServiceTest {
     @Mock
     BookRepository repo;
 
+    @Mock
+    ApplicationEventPublisher events;
+
     BookService service;
 
     @BeforeEach
     void setUp() {
-        service = new BookService(repo, new BookMapper());
+        service = new BookService(repo, new BookMapper(), events);
     }
 
     private Book bookWithId(Long id, String title, int pages) {

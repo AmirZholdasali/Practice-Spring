@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.net.URI;
 
@@ -48,6 +49,8 @@ public class BookController {
         return mapper.toResponse(service.findById(id));
     }
 
+    @SecurityRequirement(name = "bearer")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @Operation(summary = "Create a new book")
     @ApiResponse(responseCode = "201", description = "The book was created")
     @ApiResponse(responseCode = "400", description = "Validation error",
@@ -59,6 +62,8 @@ public class BookController {
                 .body(mapper.toResponse(created));
     }
 
+    @SecurityRequirement(name = "bearer")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @Operation(summary = "Update a book")
     @ApiResponse(responseCode = "200", description = "Updated")
     @ApiResponse(responseCode = "400", description = "Validation error",
@@ -70,6 +75,9 @@ public class BookController {
         return mapper.toResponse(service.update(id, mapper.fromRequest(req)));
     }
 
+    @SecurityRequirement(name = "bearer")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
+    @ApiResponse(responseCode = "403", description = "ADMIN role required", content = @Content)
     @Operation(summary = "Delete a book")
     @ApiResponse(responseCode = "204", description = "Book deleted")
     @ApiResponse(responseCode = "404", description = "Book not found",
