@@ -101,3 +101,15 @@ docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-serve
 ## Известное ограничение
 
 Если после commit в базе приложение остановится или отправка в Kafka не удастся, книга сохранится, а событие может потеряться. Это решается паттерном transactional outbox, который здесь не реализован.
+
+## Запуск через Docker Compose
+
+Нужны Docker Desktop и RSA-ключи JWT (раздел «Ключи JWT»).
+
+1. Скопируйте `.env.example` в `.env` и заполните значения.
+2. `docker compose up --build -d`
+3. API: http://localhost:8081/books, Swagger: http://localhost:8081/swagger-ui.html
+
+Остановить: `docker compose down` (данные сохраняются; `down -v` удаляет базу).
+
+Тесты при сборке образа пропускаются: им нужна работающая база.

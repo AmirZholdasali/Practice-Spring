@@ -1,0 +1,9 @@
+.git
+.idea/
+.claude/
+target/
+.env
+**/*.pem
+*.md
+effective.xml
+compose.override.yaml

@@ -34,3 +34,7 @@ build/
 .vscode/
 
 *.pem
+
+### Docker ###
+.env
+compose.override.yaml
